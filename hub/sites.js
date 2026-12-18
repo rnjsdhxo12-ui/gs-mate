@@ -20,13 +20,13 @@ window.SITES = [
     title: "GS25 T2 서편점 매장 안내",
     desc: "인천공항 T2 서편점 매장 지도. 매대를 누르면 상품 정보가 나오고, 한국어·EN·日本語·中文을 지원합니다.",
     date: "2026.11",
-    url: "https://claude.ai/artifact/CsRY6CD2U7c9KR5pnFZaHa"
+    url: "https://rnjsdhxo12-ui.github.io/gs-mate/t2-store-map/"
   },
   {
     group: "airport",
     title: "GS25 매장 안내 신청서",
     desc: "매장 안내 페이지에 넣을 매대 정보를 단계별로 입력하고, 복사해서 보내는 신청서입니다.",
     date: "2026.11",
-    url: "https://claude.ai/artifact/5JzdNMAndpnmFnchUeA8JX"
+    url: "https://rnjsdhxo12-ui.github.io/gs-mate/store-guide-form/"
   }
 ];

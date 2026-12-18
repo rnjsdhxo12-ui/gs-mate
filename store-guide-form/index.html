@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GS25 매장 안내 신청서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Jua&display=swap">
+<style>
+/* VOICE friendly GS25 store form, one calm column, nothing to learn
+   IDEA the store's own request slip: blue GS25 band, numbered steps, a yellow "copy & send" button
+   PICTURE a small top-down store sketch that shows what "왼쪽 벽 / 가운데 1열 / 왼쪽 면" mean
+   COLOUR GS25 blue #0068D9 band, white sheet, navy ink, yellow #FFD21F for actions
+   TYPE Lilita One for numbers, Jua for headings, system sans for fields
+   LAYOUT phone: one column + fixed bottom copy bar; laptop: steps left, sticky summary right */
+:root{color-scheme:light;--blue:#0068D9;--navy:#0B2147;--yel:#FFD21F;--sky:#EEF5FF;--mute:#4A5670;--line:#C9D9F2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#F4F8FF;color:var(--navy);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
+.top{background:var(--blue);color:#fff;border-bottom:4px solid var(--navy);padding:20px max(4vw,16px) 22px}
+.top .brand{font-family:"Lilita One",sans-serif;font-size:30px;line-height:1;text-shadow:3px 3px 0 var(--navy)}
+.top h1{font-family:Jua,sans-serif;font-weight:400;font-size:clamp(26px,5vw,34px);line-height:1.15;margin:10px 0 8px}
+.top p{margin:0 0 6px;max-width:64ch;opacity:.97}
+.top a{color:var(--yel);font-weight:700}
+.top .who{font-size:14px;opacity:.9}
+.intro{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 0}
+.intro .box{background:#fff;border:2px solid var(--navy);border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.intro .box p{margin:0;flex:1 1 22em}
+.exbar{display:none;margin-top:10px;background:#FFF6CC;border:2px dashed var(--navy);border-radius:14px;padding:10px 14px;font-weight:700;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.exbar.on{display:flex}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:960px){.wrap{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:16px}}
+.step{background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px}
+.step h2{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-family:Jua,sans-serif;font-weight:400;font-size:22px}
+.n{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--yel);border:2.5px solid var(--navy);font-family:"Lilita One",sans-serif;font-size:18px}
+.help{margin:0 0 12px;color:var(--mute);font-size:15px}
+label{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy)}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--yel);outline-offset:1px;border-color:var(--navy)}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:0 12px}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:6px}
+.ck{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:12px;font-weight:600;font-size:15px;cursor:pointer;margin:0}
+.ck input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.ck:has(input:checked){border-color:var(--navy);background:#FFF6CC}
+.notice{align-items:flex-start}
+.notice b{display:block;font-size:15px}
+.notice small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+/* fixture inventory */
+.fx{display:grid;gap:8px}
+.fx .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:2px solid var(--line);border-radius:14px}
+.fx .r b{font-size:16px}
+.fx .r small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg{flex-wrap:nowrap}.seg button{font:inherit;font-weight:800;font-size:14px;min-width:44px;flex:1 1 0;min-height:44px;padding:0 4px;white-space:nowrap;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.seg button.none[aria-pressed=true]{background:#E6EAF2;color:var(--navy);border-color:var(--mute)}
+@media(max-width:600px){.fx .r{grid-template-columns:minmax(0,1fr)}}
+/* shelf rows */
+.guide{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px;align-items:center;background:var(--sky);border-radius:14px;padding:12px;margin-bottom:12px}
+.guide svg{width:100%;height:auto;display:block}
+.guide ul{margin:0;padding-left:1.1em;font-size:14px}
+@media(max-width:600px){.guide{grid-template-columns:minmax(0,1fr)}.guide svg{max-width:300px;margin:0 auto}}
+.shelf{display:grid;grid-template-columns:4.5em minmax(0,1fr) minmax(0,1.2fr) minmax(0,.8fr);gap:8px;align-items:start;padding:10px;border:2px solid var(--line);border-radius:14px;margin-bottom:8px;background:#fff}
+.shelf .full{grid-column:1/-1;display:flex;gap:8px}
+.shelf .full input{flex:1}
+@media(max-width:700px){.shelf{grid-template-columns:4.5em minmax(0,1fr) 7em}.shelf>div:nth-child(2){grid-column:2/-1}.shelf>div:nth-child(3){grid-column:1/3}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;font-size:16px;min-height:46px;padding:0 16px;border-radius:14px;border:2.5px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;text-decoration:none}
+.btn.y{background:var(--yel);box-shadow:0 4px 0 var(--navy)}
+.btn.y:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.btn.s{min-height:44px;padding:0 12px;font-size:14px}
+.top3{display:grid;gap:8px}
+.top3 .r{display:grid;grid-template-columns:3em minmax(0,1fr) 7em;gap:8px;align-items:center}
+@media(max-width:600px){.top3 .r{grid-template-columns:3em minmax(0,1fr)}.top3 .r input[data-t=where]{grid-column:2}}
+.top3 .r span{font-family:"Lilita One",sans-serif;color:#E8361E;font-size:18px}
+.side .card{background:#fff;border:3px solid var(--navy);border-radius:20px;box-shadow:0 6px 0 var(--navy);overflow:hidden;scroll-margin-top:12px}
+.side .hd{background:var(--navy);color:#fff;padding:14px 16px;font-family:Jua,sans-serif;font-size:20px}
+.side .bd{padding:14px 16px}
+.sum{white-space:pre-wrap;font-size:14px;line-height:1.55;background:var(--sky);border-radius:12px;padding:12px;max-height:46vh;overflow:auto;overflow-wrap:anywhere}
+.done{margin:10px 0 0;font-weight:700;color:#0A7A3E;min-height:1.5em}
+.howto{margin:12px 0 0;padding-left:1.2em;font-size:15px}
+.howto li{margin-bottom:4px}
+.warn{color:#B42318;font-weight:700;font-size:14px}
+.ex{font-size:13px;color:var(--mute)}
+/* phone: fixed bottom bar so the send button is always in reach */
+.bar{display:none}
+@media(max-width:959px){
+ body{padding-bottom:84px}
+ .bar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:3px solid var(--navy)}
+ .bar .btn{flex:1}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">GS25</div>
+  <h1>매장 안내 QR 사이트 신청서</h1>
+  <p>이 페이지는 <b>점장님이 매장 정보를 적는 곳</b>입니다. 고객에게 보이는 화면이 아닙니다.</p>
+  <p>적어 주신 내용으로 <b>고객이 QR로 보는 4개 국어 매장 안내 사이트</b>와 <b>QR 안내카드(A4)</b>를 만들어 드립니다. 고객 화면 예시: <a href="https://rnjsdhxo12-ui.github.io/gs-mate/t2-store-map/" target="_blank" rel="noopener">T2 서편점 보기</a></p>
+  <p class="who">OFC 인턴 권오태가 AI 도구(Claude)로 만든 페이지입니다.</p>
+</header>
+
+<div class="intro">
+<div class="box">
+<p><b>처음이시면</b> 서편점 예시를 먼저 채워 보세요. 칸마다 무엇을 쓰면 되는지 바로 보입니다.</p>
+<button type="button" class="btn s" id="loadEx">서편점 예시로 채워보기</button>
+</div>
+<div class="exbar" id="exbar" role="status"><span>지금은 서편점 예시가 들어가 있어요. 우리 매장 내용으로 바꿔 주세요.</span><button type="button" class="btn s" id="clearEx">예시 지우고 새로 쓰기</button></div>
+</div>
+
+<main class="wrap">
+<form id="f" autocomplete="off">
+
+<section class="step"><h2><span class="n">1</span>매장 정보</h2>
+<div class="row2">
+<div><label for="store">매장명</label><input type="text" id="store" placeholder="예: 인천공항 T1 동편점"></div>
+<div><label for="term">터미널</label><select id="term"><option>T1</option><option>T2</option><option>탑승동</option><option>기타</option></select></div>
+<div><label for="zone">구역</label><select id="zone"><option>출국장 (보안검색 후)</option><option>출국장 (보안검색 전)</option><option>입국장</option><option>일반 구역</option></select></div>
+<div><label for="hours">영업시간</label><input type="text" id="hours" placeholder="예: 24시간 / 05:00~23:00"></div>
+</div>
+<div class="row2">
+<div><label for="mgr">점장님 성함</label><input type="text" id="mgr" placeholder="예: 홍길동"></div>
+<div><label for="counter">계산대 위치 (입구에서 봤을 때)</label><select id="counter"><option>안쪽 벽 가운데</option><option>안쪽 벽 왼쪽</option><option>안쪽 벽 오른쪽</option><option>입구 바로 왼쪽</option><option>입구 바로 오른쪽</option></select></div>
+</div>
+</section>
+
+<section class="step"><h2><span class="n">2</span>보유 집기</h2>
+<p class="help">매장에 있는 집기 개수를 눌러 주세요. 없는 집기는 <b>없음</b>을 누르면 됩니다.</p>
+<div class="fx" id="fx"></div>
+<label for="fxEtc">그 밖의 집기 (선택)</label><input type="text" id="fxEtc" placeholder="예: 아이스크림 냉동고 1개, 핫바 온장고 1개">
+</section>
+
+<section class="step"><h2><span class="n">3</span>매대 목록</h2>
+<p class="help">매대마다 한 줄씩 적어 주세요. 매장에 붙어 있는 매대 번호가 있으면 그 번호를 써 주세요.</p>
+<div class="guide">
+<svg viewBox="0 0 260 200" role="img" aria-label="위치 기준 그림: 아래쪽이 입구, 위쪽이 안쪽 벽, 가운데 곤도라는 왼쪽부터 1열, 2열, 3열">
+ <rect x="8" y="8" width="244" height="170" rx="10" fill="#fff" stroke="#0B2147" stroke-width="3"/>
+ <rect x="80" y="14" width="100" height="18" rx="5" fill="#0068D9"/>
+ <text x="130" y="27" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">안쪽 벽 · 계산대</text>
+ <rect x="14" y="40" width="16" height="110" rx="4" fill="#BFE0FF" stroke="#0B2147"/>
+ <text x="22" y="98" text-anchor="middle" font-size="10" font-weight="700" fill="#0B2147" writing-mode="tb">왼쪽 벽</text>
+ <rect x="230" y="40" width="16" height="110" rx="4" fill="#BFE0FF" stroke="#0B2147"/>
+ <text x="238" y="98" text-anchor="middle" font-size="10" font-weight="700" fill="#0B2147" writing-mode="tb">오른쪽 벽</text>
+ <g fill="#FFD21F" stroke="#0B2147" stroke-width="1.5">
+  <rect x="66" y="52" width="22" height="80" rx="3"/><rect x="128" y="52" width="22" height="80" rx="3"/><rect x="190" y="52" width="22" height="80" rx="3"/>
+ </g>
+ <g font-size="11" font-weight="800" fill="#0B2147" text-anchor="middle">
+  <text x="77" y="146">1열</text><text x="139" y="146">2열</text><text x="201" y="146">3열</text>
+ </g>
+ <g font-size="8.5" fill="#4A5670" font-weight="700"><text x="63" y="66" text-anchor="end">왼쪽면</text><text x="91" y="66">오른쪽면</text></g>
+ <rect x="100" y="172" width="60" height="16" rx="4" fill="#E8361E"/>
+ <text x="130" y="184" text-anchor="middle" font-size="11" fill="#fff" font-weight="800">입구</text>
+ <text x="130" y="197" text-anchor="middle" font-size="9" fill="#4A5670">여기 서서 안쪽을 본다고 생각하세요</text>
+</svg>
+<ul>
+<li><b>입구에 서서</b> 매장 안쪽을 본다고 생각하고 왼쪽·오른쪽을 정합니다.</li>
+<li>가운데 곤도라는 <b>왼쪽부터 1열, 2열, 3열</b>입니다.</li>
+<li>곤도라 양쪽 면을 따로 번호 매기셨다면 <b>면</b>도 골라 주세요.</li>
+</ul>
+</div>
+<div id="shelves"></div>
+<button type="button" class="btn s" id="addShelf">+ 매대 추가</button>
+<p class="ex">예: 번호 1 / OSC / 왼쪽 벽 / 면 - / 우유, 요거트, 샌드위치, 삼각김밥</p>
+</section>
+
+<section class="step"><h2><span class="n">4</span>인기 상품 TOP 3</h2>
+<p class="help">POS 판매 기준으로 적어 주세요. 상품 사진(제품 사진 또는 매대 사진)은 보내실 때 같이 첨부해 주세요.</p>
+<div class="top3" id="top3"></div>
+</section>
+
+<section class="step"><h2><span class="n">5</span>결제 수단</h2>
+<div class="checks" id="pays"></div>
+<label for="payx">받지 않는 결제 수단 (선택)</label><input type="text" id="payx" placeholder="예: 달러 등 외화 현금">
+</section>
+
+<section class="step"><h2><span class="n">6</span>고객 안내 문구</h2>
+<p class="help">우리 매장에 맞는 것만 골라 주세요. 고른 문구는 4개 국어(한·영·일·중)로 번역된 상태로 사이트에 들어갑니다.</p>
+<div class="checks" id="notices" style="grid-template-columns:repeat(auto-fit,minmax(16em,1fr))"></div>
+<label for="custom">우리 매장만의 안내 (자유롭게, 한 줄에 하나)</label>
+<textarea id="custom" placeholder="예: 매장 앞 의자에서는 음식을 드실 수 있어요&#10;예: 대용량 생수는 계산대 옆에 있어요"></textarea>
+<p class="ex">직접 쓴 문구는 제작할 때 4개 국어로 번역해 넣습니다.</p>
+</section>
+
+<section class="step"><h2><span class="n">7</span>배치도 자료</h2>
+<p class="help">아래 중 보내실 수 있는 것을 골라 주세요. 손그림이 아니어도 됩니다.</p>
+<div class="checks" id="maps"></div>
+</section>
+
+</form>
+
+<aside class="side">
+<div class="card" id="preview">
+<div class="hd">보낼 내용 미리보기</div>
+<div class="bd">
+<div class="sum" id="sum" aria-live="polite"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+<button type="button" class="btn y" id="copy">내용 복사하기</button>
+<button type="button" class="btn s" id="reset">처음부터 다시</button>
+</div>
+<p class="done" id="done"></p>
+<ol class="howto">
+<li><b>내용 복사하기</b>를 누릅니다.</li>
+<li>권오태 인턴에게 메신저로 <b>붙여넣어</b> 보냅니다.</li>
+<li>배치도 사진과 인기 상품 사진을 <b>함께 첨부</b>합니다.</li>
+<li>완성된 사이트 주소와 QR 카드 파일을 받아 확인합니다.</li>
+</ol>
+<p class="ex">입력한 내용은 이 기기에만 임시 저장되며, 복사해서 보내기 전에는 아무에게도 전달되지 않습니다.</p>
+</div>
+</div>
+</aside>
+</main>
+
+<div class="bar">
+<a class="btn s" href="#preview">미리보기</a>
+<button type="button" class="btn y" id="copy2">내용 복사하기</button>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// company fixture names (as used in GS25 stores)
+const FIX=[
+ {id:'곤도라',sub:'가운데·벽면 진열대'},
+ {id:'OSC',sub:'오픈 쇼케이스'},
+ {id:'WIC',sub:'워크인 쿨러'},
+ {id:'RIF',sub:'리치인 냉동고'},
+ {id:'냉동평대',sub:''},
+ {id:'커피냉동',sub:''},
+ {id:'엔드캡',sub:'곤도라 끝 행사 매대'}
+];
+const CNT=['없음','1','2','3','4','5+'];
+const KINDS=['곤도라(양면)','곤도라(벽면)','OSC','WIC','RIF','냉동평대','커피냉동','엔드캡','계산대 앞 진열','편의시설(전자레인지·쓰레기통)','기타(상품군 칸에 적기)'];
+const POS=['왼쪽 벽','오른쪽 벽','안쪽 벽(계산대 쪽)','가운데 1열','가운데 2열','가운데 3열','가운데 4열','입구 앞 왼쪽','입구 앞 가운데','입구 앞 오른쪽','계산대 앞 왼쪽','계산대 앞 가운데','계산대 앞 오른쪽','입구 왼쪽 구석','입구 오른쪽 구석','기타(상품군 칸에 적기)'];
+const FACE=['-','왼쪽 면','오른쪽 면'];
+const PAYS=['신용카드','체크카드','원화 현금','Alipay','WeChat Pay','Apple Pay','삼성페이','카카오페이','네이버페이','티머니·교통카드'];
+// standard notice library: Korean label + ready translations (EN/JA/ZH)
+const NOTICES=[
+ {id:'bag',ko:'캐리어는 매장 밖에 두세요',en:'Please leave your suitcase outside the store',ja:'スーツケースは店の外に置いてください',zh:'请将行李箱放在店外'},
+ {id:'cash',ko:'결제는 간편결제, 원화 현금, 카드만 가능해요 (외화 불가)',en:'Mobile pay, Korean won (cash) and cards only. No foreign currency.',ja:'モバイル決済・韓国ウォン現金・カードのみ。外貨は使えません。',zh:'仅支持移动支付、韩元现金和银行卡，不收外币。',note:'5번 결제 수단에 맞춰 문구를 조정합니다'},
+ {id:'board',ko:'매장 안 모든 상품은 기내 반입이 가능해요',en:'Everything in this store can be taken on board',ja:'店内のすべての商品は機内に持ち込めます',zh:'本店所有商品均可带上飞机',note:'보안검색 후 출국장 매장만 해당'},
+ {id:'transfer',ko:'환승하시는 경우 액체류는 환승 공항 규정에 따라 제한될 수 있어요',en:'If you are transferring, liquids may be restricted at your transfer airport',ja:'乗り継ぎの場合、液体物は乗継空港の規定により制限されることがあります',zh:'如需转机，液体类物品可能受转机机场规定限制'},
+ {id:'micro',ko:'전자레인지를 이용할 수 있어요',en:'A microwave is available for your food',ja:'電子レンジをご利用いただけます',zh:'店内可使用微波炉'},
+ {id:'nodf',ko:'면세 매장이 아니에요 (세금 포함 가격)',en:'This is not a duty-free store (prices include tax)',ja:'免税店ではありません（税込価格）',zh:'本店不是免税店（价格含税）'},
+ {id:'alipay',ko:'Alipay, WeChat Pay를 사용할 수 있어요',en:'Alipay and WeChat Pay accepted',ja:'Alipay・WeChat Payが使えます',zh:'支持支付宝、微信支付'},
+ {id:'bagfee',ko:'봉투는 유료예요. 필요하면 말씀해 주세요',en:'Bags are not free. Please ask at the checkout.',ja:'袋は有料です。必要な方はお申し付けください',zh:'购物袋需付费，如需要请告知店员'},
+ {id:'receipt',ko:'영수증이 필요하면 말씀해 주세요',en:'Ask us if you need a receipt',ja:'レシートが必要な方はお申し付けください',zh:'如需收据请告知店员'},
+ {id:'tmoney',ko:'교통카드(티머니)를 사고 충전할 수 있어요',en:'Buy and top up T-money transport cards here',ja:'交通カード（T-money）の購入・チャージができます',zh:'可购买和充值交通卡（T-money）'},
+ {id:'noeat',ko:'매장 안에서는 음식을 드실 수 없어요',en:'Please do not eat inside the store',ja:'店内での飲食はご遠慮ください',zh:'店内禁止饮食'},
+ {id:'hours',ko:'영업시간 안내 (1번에 적은 시간)',en:'Opening hours',ja:'営業時間',zh:'营业时间',note:'1번 영업시간이 들어갑니다'}
+];
+const MAPS=['손그림 사진','본사 진열 도면 캡처','입구에서 찍은 매장 사진 2~3장','글로만 설명 (3번 매대 목록으로 대신)'];
+// T2 서편점 example (shelf layout from the live T2 site)
+const EXAMPLE={example:true,store:'인천공항 T2 서편점 (예시)',term:'T2',zone:'출국장 (보안검색 후)',hours:'',mgr:'',counter:'안쪽 벽 가운데',
+ fx:{},fxEtc:'',
+ shelves:[
+  {no:'8',kind:'OSC',pos:'왼쪽 벽',face:'-',items:'바나나우유, 요거트, 핫바, 샌드위치, 계란, 샐러드, 김밥, 삼각김밥, 도시락'},
+  {no:'7',kind:'곤도라(양면)',pos:'가운데 1열',face:'왼쪽 면',items:'봉지라면, 컵라면, 믹스커피, 3분 요리, 견과류'},
+  {no:'6',kind:'곤도라(양면)',pos:'가운데 1열',face:'오른쪽 면',items:'선물용 상자 과자 (빼빼로, 비쵸비, 초코파이)'},
+  {no:'5',kind:'곤도라(양면)',pos:'가운데 2열',face:'왼쪽 면',items:'젤리, 과자, 바나나'},
+  {no:'4',kind:'곤도라(양면)',pos:'가운데 2열',face:'오른쪽 면',items:'비타민음료, 상비약, 밴드, 여성용품, 칫솔, 충전기, 보조배터리'},
+  {no:'3',kind:'곤도라(양면)',pos:'가운데 3열',face:'왼쪽 면',items:'귀마개, 휴대폰 거치대, 방수팩'},
+  {no:'2',kind:'곤도라(양면)',pos:'가운데 3열',face:'오른쪽 면',items:'옷, 속옷, 목베개'},
+  {no:'1',kind:'WIC',pos:'오른쪽 벽',face:'-',items:'물, 이온음료, 콜라, 차, 컵커피, 에너지음료'},
+  {no:'A',kind:'엔드캡',pos:'입구 앞 가운데',face:'-',items:'지함과자 BEST'},
+  {no:'B',kind:'엔드캡',pos:'입구 앞 왼쪽',face:'-',items:'DIY 기념품 세트'},
+  {no:'C',kind:'OSC',pos:'계산대 앞 오른쪽',face:'-',items:'비요뜨, 과일, 채소'},
+  {no:'D',kind:'엔드캡',pos:'계산대 앞 가운데',face:'-',items:'젤리'},
+  {no:'E',kind:'엔드캡',pos:'계산대 앞 왼쪽',face:'-',items:'빵'},
+  {no:'0',kind:'편의시설(전자레인지·쓰레기통)',pos:'입구 오른쪽 구석',face:'-',items:'전자레인지, 쓰레기통'}
+ ],
+ top:[{name:'빙그레 바나나맛우유',where:'8'},{name:'비요뜨',where:'C'},{name:'백산수 500ml',where:'1'}],
+ pays:['신용카드','체크카드','원화 현금'],payx:'달러 등 외화 현금',
+ notices:['bag','cash','board'],custom:'',maps:['손그림 사진','입구에서 찍은 매장 사진 2~3장']};
+const KEY='gs25-req2';
+const blank=()=>({example:false,store:'',term:'T1',zone:'출국장 (보안검색 후)',hours:'',mgr:'',counter:'안쪽 벽 가운데',fx:{},fxEtc:'',
+ shelves:[{no:'1',kind:'OSC',pos:'왼쪽 벽',face:'-',items:''},{no:'2',kind:'곤도라(양면)',pos:'가운데 1열',face:'왼쪽 면',items:''}],
+ top:[{},{},{}],pays:[],payx:'',notices:['bag'],custom:'',maps:[]});
+let S=blank();
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(blank(),d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const opts=(list,v)=>list.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
+
+function drawFx(){
+  $('#fx').innerHTML=FIX.map(f=>`<div class="r"><div><b>${esc(f.id)}</b>${f.sub?`<small>${esc(f.sub)}</small>`:''}</div>
+   <div class="seg" role="group" aria-label="${esc(f.id)} 개수">${CNT.map(c=>`<button type="button" class="${c==='없음'?'none':''}" data-f="${esc(f.id)}" data-c="${esc(c)}" aria-pressed="${S.fx[f.id]===c}">${esc(c)}</button>`).join('')}</div></div>`).join('');
+  for(const b of document.querySelectorAll('#fx button'))b.addEventListener('click',()=>{S.fx[b.dataset.f]=b.dataset.c;for(const o of document.querySelectorAll(`#fx button[data-f="${CSS.escape(b.dataset.f)}"]`))o.setAttribute('aria-pressed',o===b);upd()});
+}
+function drawShelves(){
+  $('#shelves').innerHTML=S.shelves.map((s,i)=>`<div class="shelf" data-i="${i}">
+   <div><label for="no${i}">번호</label><input type="text" id="no${i}" data-k="no" value="${esc(s.no||'')}"></div>
+   <div><label for="kd${i}">집기</label><select id="kd${i}" data-k="kind">${opts(KINDS,s.kind)}</select></div>
+   <div class="wide"><label for="ps${i}">위치</label><select id="ps${i}" data-k="pos">${opts(POS,s.pos)}</select></div>
+   <div class="wide"><label for="fc${i}">면</label><select id="fc${i}" data-k="face">${opts(FACE,s.face||'-')}</select></div>
+   <div class="full"><input type="text" id="it${i}" data-k="items" aria-label="${i+1}번째 매대 상품" placeholder="상품군 (예: 라면, 컵라면, 김)" value="${esc(s.items||'')}"><button type="button" class="btn s" data-del="${i}" aria-label="이 매대 삭제">삭제</button></div></div>`).join('');
+  for(const el of document.querySelectorAll('#shelves [data-k]'))el.addEventListener('input',e=>{const i=+e.target.closest('.shelf').dataset.i;S.shelves[i][e.target.dataset.k]=e.target.value;upd()});
+  for(const b of document.querySelectorAll('#shelves [data-del]'))b.addEventListener('click',()=>{S.shelves.splice(+b.dataset.del,1);drawShelves();upd()});
+}
+function drawTop(){
+  $('#top3').innerHTML=S.top.map((t,i)=>`<div class="r"><span>No.${i+1}</span><input type="text" data-t="name" data-i="${i}" aria-label="인기 ${i+1}위 상품명" placeholder="상품명 (예: 빙그레 바나나맛우유)" value="${esc(t.name||'')}"><input type="text" data-t="where" data-i="${i}" aria-label="인기 ${i+1}위 매대 번호" placeholder="매대 번호" value="${esc(t.where||'')}"></div>`).join('');
+  for(const el of document.querySelectorAll('#top3 input'))el.addEventListener('input',e=>{S.top[+e.target.dataset.i][e.target.dataset.t]=e.target.value;upd()});
+}
+function drawChecks(id,list,key,render){
+  $(id).innerHTML=list.map(x=>{const v=typeof x==='string'?x:x.id;return `<label class="ck${render?' notice':''}"><input type="checkbox" value="${esc(v)}"${S[key].includes(v)?' checked':''}>${render?render(x):esc(x)}</label>`}).join('');
+  for(const c of document.querySelectorAll(id+' input'))c.addEventListener('change',()=>{S[key]=[...document.querySelectorAll(id+' input:checked')].map(x=>x.value);upd()});
+}
+const fields=['store','term','zone','hours','mgr','counter','fxEtc','payx','custom'];
+for(const k of fields){$('#'+k).addEventListener('input',()=>{S[k]=$('#'+k).value;upd()})}
+function drawAll(){
+  for(const k of fields)$('#'+k).value=S[k]??'';
+  drawFx();drawShelves();drawTop();
+  drawChecks('#pays',PAYS,'pays');
+  drawChecks('#notices',NOTICES,'notices',n=>`<span><b>${esc(n.ko)}</b><small>${esc(n.en)}</small>${n.note?`<small>※ ${esc(n.note)}</small>`:''}</span>`);
+  drawChecks('#maps',MAPS,'maps');
+  upd();
+}
+function summary(){
+  const L=[];const v=k=>(S[k]||'').trim();
+  L.push('[GS25 매장 안내 QR 사이트 신청]');
+  L.push(`매장: ${v('store')||'(미입력)'} / ${S.term} / ${S.zone}`);
+  L.push(`점장: ${v('mgr')||'(미입력)'} / 영업시간: ${v('hours')||'(미입력)'}`);
+  L.push(`계산대 위치: ${S.counter}`);
+  L.push('','■ 보유 집기');
+  const fx=FIX.map(f=>`${f.id} ${S.fx[f.id]==null?'(미선택)':S.fx[f.id]==='없음'?'없음':(S.fx[f.id]==='5+'?'5개 이상':S.fx[f.id]+'개')}`);
+  L.push(fx.join(' / '));
+  if(v('fxEtc'))L.push('그 밖의 집기: '+v('fxEtc'));
+  L.push('','■ 매대 목록 (입구에서 본 기준)');
+  S.shelves.forEach(s=>L.push(`- ${s.no||'?'}번 | ${s.kind} | ${s.pos}${s.face&&s.face!=='-'?' '+s.face:''} | ${(s.items||'').trim()||'(상품 미입력)'}`));
+  L.push('','■ 인기 상품 TOP 3');
+  S.top.forEach((t,i)=>L.push(`${i+1}. ${(t.name||'').trim()||'(미입력)'}${t.where?` → ${t.where.trim()}번 매대`:''}`));
+  L.push('','■ 결제 수단: '+(S.pays.length?S.pays.join(', '):'(미선택)')+(v('payx')?` / 불가: ${v('payx')}`:''));
+  L.push('','■ 고객 안내 문구');
+  const ns=NOTICES.filter(n=>S.notices.includes(n.id));
+  ns.forEach(n=>L.push(`- [${n.id}] ${n.ko}`));
+  v('custom').split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>L.push(`- [직접] ${x}`));
+  if(!ns.length&&!v('custom'))L.push('- (선택 없음)');
+  L.push('','■ 배치도 자료: '+(S.maps.length?S.maps.join(', '):'(미선택)')+' — 사진 첨부');
+  return L.join('\n');
+}
+const fxBase=k=>k.startsWith('곤도라')?'곤도라':k;
+function warn(){
+  const w=[];
+  if(S.example)w.push('서편점 예시 내용이 들어가 있습니다. 우리 매장 내용으로 바꾼 뒤 보내 주세요.');
+  if(S.notices.includes('board')&&!/보안검색 후/.test(S.zone))w.push('"기내 반입 가능" 문구는 보안검색 후 출국장 매장에만 맞습니다.');
+  if(S.notices.includes('alipay')&&!S.pays.some(p=>/Alipay|WeChat/.test(p)))w.push('Alipay·WeChat Pay 안내를 골랐는데 결제 수단에 체크되어 있지 않습니다.');
+  const none=[...new Set(S.shelves.map(s=>fxBase(s.kind)).filter(k=>S.fx[k]==='없음'))];
+  if(none.length)w.push(`보유 집기에서 "없음"으로 고른 ${none.join(', ')}이(가) 매대 목록에 있습니다.`);
+  return w;
+}
+function upd(){save();$('#exbar').classList.toggle('on',!!S.example);const w=warn();$('#sum').innerHTML=esc(summary())+(w.length?'\n\n'+w.map(x=>`<span class="warn">확인: ${esc(x)}</span>`).join('\n'):'');$('#done').textContent='';$('#copy2').textContent='내용 복사하기'}
+// any edit after loading the example still keeps the reminder until the store name is changed
+$('#store').addEventListener('input',()=>{if(S.example&&!/예시/.test(S.store)){S.example=false;upd()}});
+$('#addShelf').addEventListener('click',()=>{S.shelves.push({no:String(S.shelves.length+1),kind:KINDS[0],pos:POS[3],face:'-',items:''});drawShelves();upd();document.getElementById('it'+(S.shelves.length-1)).focus()});
+const hasInput=()=>S.store||S.mgr||S.hours||S.shelves.some(s=>s.items)||S.top.some(t=>t.name)||S.custom;
+$('#loadEx').addEventListener('click',()=>{if(hasInput()&&!S.example&&!confirm('지금 적은 내용이 지워지고 서편점 예시로 바뀝니다. 계속할까요?'))return;S=JSON.parse(JSON.stringify(EXAMPLE));drawAll();$('#store').focus()});
+$('#clearEx').addEventListener('click',()=>{S=blank();drawAll();$('#store').focus()});
+async function copy(){
+  const t=summary();
+  if(S.example&&!confirm('아직 서편점 예시 내용입니다. 그래도 복사할까요?'))return;
+  try{await navigator.clipboard.writeText(t);$('#done').textContent='복사했어요. 메신저에 붙여넣어 보내 주세요.'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('#sum'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#done').textContent='자동 복사가 막혀 있어요. 선택된 내용을 길게 눌러 복사해 주세요.';$('#preview').scrollIntoView({behavior:'smooth'})}
+  if(matchMedia('(max-width:959px)').matches&&$('#done').textContent.startsWith('복사'))$('#copy2').textContent='복사 완료 ✓';
+}
+$('#copy').addEventListener('click',copy);$('#copy2').addEventListener('click',copy);
+$('#reset').addEventListener('click',()=>{if(!confirm('입력한 내용을 모두 지울까요?'))return;S=blank();drawAll()});
+drawAll();
+}
+</script>
+</body>
+</html>
