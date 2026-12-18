@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사이트 · QR 모음</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{--blue:#075de0;--ink:#191f28;--mute:#6b7684;--bg:#f7f8fa;--sky:#eef5ff;--line:#e5e8eb;--lime:#d0db01}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:28px 18px 48px}
+header h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 16px}
+.chips button{font:inherit;font-size:15px;font-weight:600;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips small{font-weight:500;opacity:.7;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.top{display:flex;gap:14px;align-items:flex-start}
+.info{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--blue);background:var(--sky);border-radius:6px;padding:2px 8px}
+.tag.airport{color:#0b6b4f;background:#e6f6ef}
+.card h2{margin:8px 0 4px;font-size:18px;font-weight:700;line-height:1.3}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.date{font-size:13px;color:var(--mute);margin-top:6px}
+.qr{flex:none;width:84px;height:84px;padding:6px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.qr canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.btns{display:flex;gap:8px;margin-top:auto}
+.btns a,.btns button{flex:1;display:grid;place-items:center;font:inherit;font-size:15px;font-weight:700;height:44px;border-radius:12px;text-decoration:none;cursor:pointer}
+.btns a{background:var(--blue);color:#fff;border:0}
+.btns button{background:var(--sky);color:var(--blue);border:0}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+.modal{position:fixed;inset:0;background:rgba(25,31,40,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.box{width:min(380px,100%);background:#fff;border-radius:24px;padding:22px;text-align:center}
+.box h3{margin:0 0 14px;font-size:19px}
+.big{width:min(280px,100%);aspect-ratio:1;margin:0 auto;display:block;image-rendering:pixelated}
+.url{margin:12px 0 0;font-size:13px;color:var(--mute);word-break:break-all}
+.box .btns{margin-top:16px}
+.close{margin-top:10px;width:100%;height:44px;border:0;background:none;color:var(--mute);font:inherit;font-size:15px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+@media(min-width:700px){.wrap{padding-top:40px}header h1{font-size:30px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>사이트 · QR 모음</h1>
+    <p>QR을 누르면 크게 볼 수 있어요</p>
+  </header>
+  <div class="chips" id="chips" role="group" aria-label="분류"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="box">
+    <h3 id="mtitle"></h3>
+    <canvas class="big" id="bigqr"></canvas>
+    <p class="url" id="murl"></p>
+    <div class="btns">
+      <button type="button" id="copy">주소 복사</button>
+      <button type="button" id="save">QR 저장</button>
+    </div>
+    <button class="close" type="button" id="mclose">닫기</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="qrcode.js"></script>
+<script src="sites.js"></script>
+<script>
+(function(){
+  var GROUPS = window.GROUPS || [], SITES = window.SITES || [];
+  var groupName = {}; GROUPS.forEach(function(g){ groupName[g.id] = g.name; });
+  var chips = document.getElementById('chips'), grid = document.getElementById('grid');
+  var current = 'all', active = null;
+
+  function drawQR(canvas, text, px){
+    var qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+    var n = qr.getModuleCount(), quiet = 2, cell = Math.max(1, Math.floor(px / (n + quiet * 2)));
+    var size = cell * (n + quiet * 2);
+    canvas.width = size; canvas.height = size;
+    var c = canvas.getContext('2d');
+    c.fillStyle = '#fff'; c.fillRect(0, 0, size, size);
+    c.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var k = 0; k < n; k++)
+      if (qr.isDark(r, k)) c.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
+  }
+
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function renderChips(){
+    chips.innerHTML = '';
+    var list = [{ id: 'all', name: '전체' }].concat(GROUPS);
+    list.forEach(function(g){
+      var count = g.id === 'all' ? SITES.length : SITES.filter(function(s){ return s.group === g.id; }).length;
+      if (g.id !== 'all' && !count) return;
+      var b = el('button'); b.type = 'button';
+      b.textContent = g.name; var sm = el('small', null, count); b.appendChild(sm);
+      b.setAttribute('aria-pressed', String(g.id === current));
+      b.onclick = function(){ current = g.id; renderChips(); renderCards(); };
+      chips.appendChild(b);
+    });
+  }
+
+  function renderCards(){
+    grid.innerHTML = '';
+    var list = SITES.filter(function(s){ return current === 'all' || s.group === current; });
+    if (!list.length){ grid.appendChild(el('p', 'empty', '아직 등록된 사이트가 없어요')); return; }
+    list.forEach(function(s){
+      var card = el('article', 'card'), top = el('div', 'top'), info = el('div', 'info');
+      info.appendChild(el('span', 'tag ' + s.group, groupName[s.group] || s.group));
+      info.appendChild(el('h2', null, s.title));
+      if (s.desc) info.appendChild(el('p', null, s.desc));
+      if (s.date) info.appendChild(el('div', 'date', s.date));
+      var q = el('button', 'qr'); q.type = 'button'; q.setAttribute('aria-label', s.title + ' QR 크게 보기');
+      var cv = el('canvas'); drawQR(cv, s.url, 240); q.appendChild(cv);
+      q.onclick = function(){ openModal(s); };
+      top.appendChild(info); top.appendChild(q);
+      var btns = el('div', 'btns'), a = el('a', null, '열기');
+      a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
+      var qb = el('button', null, 'QR 보기'); qb.type = 'button'; qb.onclick = function(){ openModal(s); };
+      btns.appendChild(a); btns.appendChild(qb);
+      card.appendChild(top); card.appendChild(btns);
+      grid.appendChild(card);
+    });
+  }
+
+  var modal = document.getElementById('modal'), big = document.getElementById('bigqr');
+  function openModal(s){
+    active = s;
+    document.getElementById('mtitle').textContent = s.title;
+    document.getElementById('murl').textContent = s.url;
+    drawQR(big, s.url, 840);
+    modal.hidden = false;
+  }
+  function closeModal(){ modal.hidden = true; active = null; }
+  document.getElementById('mclose').onclick = closeModal;
+  modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+  var toastEl = document.getElementById('toast'), tt;
+  function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(function(){ toastEl.classList.remove('on'); }, 1600); }
+
+  document.getElementById('copy').onclick = function(){
+    if (!active) return;
+    var url = active.url;
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(url).then(function(){ toast('주소를 복사했어요'); }, fallback);
+    } else fallback();
+    function fallback(){
+      var t = el('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); toast('주소를 복사했어요'); } catch (e) { toast('복사가 안 되면 주소를 길게 눌러 주세요'); }
+      document.body.removeChild(t);
+    }
+  };
+  document.getElementById('save').onclick = function(){
+    if (!active) return;
+    var a = document.createElement('a');
+    a.href = big.toDataURL('image/png');
+    a.download = active.title.replace(/[\\/:*?"<>|\s]+/g, '_') + '_QR.png';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  };
+
+  renderChips(); renderCards();
+})();
+</script>
+</body>
+</html>
